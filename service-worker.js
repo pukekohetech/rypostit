@@ -1,6 +1,11 @@
 'use strict';
 
-const CACHE_NAME = 'postit-reminder-v3-6-upcoming-board';
+// IMPORTANT: CacheStorage is shared by every app on pukekohetech.github.io.
+// Only clean up caches belonging to THIS app.
+const CACHE_PREFIX = 'rypostit-';
+const LEGACY_CACHE_PREFIX = 'postit-reminder-';
+const CACHE_NAME = 'rypostit-v3-6-isolated';
+
 const APP_SHELL = [
   './',
   './index.html',
@@ -22,7 +27,14 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(
+        keys
+          .filter(key =>
+            key !== CACHE_NAME &&
+            (key.startsWith(CACHE_PREFIX) || key.startsWith(LEGACY_CACHE_PREFIX))
+          )
+          .map(key => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
